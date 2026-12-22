@@ -1,79 +1,69 @@
-import { Check, Copy, X } from "lucide-react";
-import { useState } from "react";
+import { Alert, Button, Modal } from "@salta/theme-blue-mars/dist";
+import { Check, Copy } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { DossierData } from "../data/dossier";
 import { buildEmbedSnippet } from "../lib/embed";
-import type { DossierData } from "../store/dossierStore";
-import { Button, Panel, Textarea } from "../theme/components";
 
 export interface EmbedDialogProps {
   data: DossierData;
   onClose: () => void;
 }
 
-/** 生成 Web Component 嵌入代码，供宿主网站粘贴使用 */
 export function EmbedDialog({ data, onClose }: EmbedDialogProps) {
   const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const code = buildEmbedSnippet(data);
+
+  useEffect(() => {
+    if (status !== "copied") return;
+    const timeout = window.setTimeout(() => setStatus("idle"), 1800);
+    return () => window.clearTimeout(timeout);
+  }, [status]);
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch (error) {
-      console.error(error);
+      setStatus("copied");
+    } catch {
+      setStatus("failed");
     }
   }
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={t("embed.title")}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="contents"
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        // 原生 dialog 的遮罩点击以 dialog 自身为目标。
+        if (!(event.target instanceof HTMLDialogElement)) return;
+        const box = event.target.getBoundingClientRect();
+        if (
+          event.clientX < box.left ||
+          event.clientX > box.right ||
+          event.clientY < box.top ||
+          event.clientY > box.bottom
+        )
+          onClose();
       }}
     >
-      <Panel padding="md" className="w-full max-w-lg">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
-            {t("embed.title")}
-          </h2>
-          <button
-            type="button"
-            aria-label={t("embed.close")}
-            onClick={onClose}
-            className="flex h-6 w-6 items-center justify-center text-[var(--color-text-dim)] transition-colors hover:text-base-content"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <p className="mb-3 text-xs leading-relaxed text-base-content/70">
-          {t("embed.description")}
-        </p>
-
-        <Textarea
+      <Modal title={t("embed.title")} close={onClose}>
+        <p>{t("embed.description")}</p>
+        <textarea
+          aria-label={t("embed.title")}
           readOnly
+          onFocus={(event) => event.target.select()}
           rows={7}
           value={code}
-          className="font-mono! text-[11px]! leading-5"
         />
-
-        <div className="mt-3 flex justify-end">
-          <Button size="sm" onClick={copy} className="gap-1.5">
-            {copied ? (
-              <Check className="h-3.5 w-3.5" />
-            ) : (
-              <Copy className="h-3.5 w-3.5" />
-            )}
-            {copied ? t("embed.copied") : t("embed.copy")}
+        {status === "failed" && <Alert>{t("embed.copyFailed")}</Alert>}
+        <footer>
+          <Button className="ml-auto" variant="primary" onClick={copy}>
+            {status === "copied" ? <Check size={16} /> : <Copy size={16} />}
+            {status === "copied" ? t("embed.copied") : t("embed.copy")}
           </Button>
-        </div>
-      </Panel>
+        </footer>
+      </Modal>
     </div>
   );
 }

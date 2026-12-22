@@ -2,7 +2,7 @@
  * 图片上传工具：读取 + 降采样为 dataURL。
  *
  * 名片数据会整体写入 localStorage（约 5MB 配额），直接存原图容易超限；
- * 这里把头像限制在 512px、背景限制在 1600px，并优先编码为 WebP。
+ * 这里把头像限制在 512px，并优先编码为 WebP。
  */
 
 function loadImage(src: string): Promise<HTMLImageElement> {

@@ -1,4 +1,5 @@
-import type { DossierData } from "../store/dossierStore";
+import { getCardLayout, getNicknameMode, type DossierData } from "../data/dossier";
+import { getLogoStyle } from "../data/logoStyles";
 
 function toBase64Url(bytes: Uint8Array) {
   let binary = "";
@@ -30,8 +31,11 @@ function isSafeAvatar(value: string) {
 export function encodeCardData(data: DossierData) {
   const payload = {
     nickname: data.nickname,
+    nicknameMode: getNicknameMode(data.nicknameMode),
     rank: data.rank,
     gameVersion: data.gameVersion,
+    layout: getCardLayout(data.layout),
+    logoStyle: getLogoStyle(data.logoStyle).id,
     avatar: absoluteUrl(data.avatar),
   };
   return toBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
@@ -55,6 +59,11 @@ export function decodeCardData(value: string | null): Partial<DossierData> {
     }
     if (typeof parsed.gameVersion === "string") {
       result.gameVersion = parsed.gameVersion.slice(0, 40);
+    }
+    result.layout = getCardLayout(parsed.layout);
+    result.nicknameMode = getNicknameMode(parsed.nicknameMode);
+    if (typeof parsed.logoStyle === "string") {
+      result.logoStyle = getLogoStyle(parsed.logoStyle).id;
     }
     if (typeof parsed.avatar === "string" && isSafeAvatar(parsed.avatar)) {
       result.avatar = parsed.avatar;

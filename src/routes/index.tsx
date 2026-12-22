@@ -1,10 +1,12 @@
+import { Alert, Button } from "@salta/theme-blue-mars/dist";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useRef, useState } from "react";
-import { toPng } from "html-to-image";
+import { useTranslation } from "react-i18next";
 
 import { DossierCard } from "../components/DossierCard";
 import { EmbedDialog } from "../components/EmbedDialog";
-import { SidePanel, type PanelTab } from "../components/SidePanel";
+import { SidePanel } from "../components/SidePanel";
+import { exportCard } from "../lib/export";
 import { useDossierStore } from "../store/dossierStore";
 
 export const Route = createFileRoute("/")({
@@ -12,28 +14,21 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
+  const { t } = useTranslation();
   const data = useDossierStore();
-  const [panelOpen, setPanelOpen] = useState(false);
-  const [panelTab, setPanelTab] = useState<PanelTab>("profile");
+  const [error, setError] = useState<"uploadFailed" | "exportFailed" | null>(null);
   const [exporting, setExporting] = useState(false);
   const [embedOpen, setEmbedOpen] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
 
   const handleExport = useCallback(async () => {
     if (!cardRef.current) return;
+    setError(null);
     setExporting(true);
     try {
-      const dataUrl = await toPng(cardRef.current, {
-        pixelRatio: 2,
-        cacheBust: true,
-        backgroundColor: "#0e1116",
-      });
-      const link = document.createElement("a");
-      link.href = dataUrl;
-      link.download = "frago-dossier.png";
-      link.click();
-    } catch (error) {
-      console.error(error);
+      await exportCard(cardRef.current);
+    } catch {
+      setError("exportFailed");
     } finally {
       setExporting(false);
     }
@@ -46,19 +41,28 @@ function HomePage() {
       <SidePanel
         data={data}
         onChange={data.setField}
-        onReset={data.reset}
+        onReset={() => {
+          setError(null);
+          data.reset();
+        }}
+        onUploadError={(failed) => setError(failed ? "uploadFailed" : null)}
         onExport={handleExport}
         onEmbed={() => setEmbedOpen(true)}
         exporting={exporting}
-        open={panelOpen}
-        onOpenChange={setPanelOpen}
-        activeTab={panelTab}
-        onTabChange={setPanelTab}
       />
 
-      {embedOpen && (
-        <EmbedDialog data={data} onClose={() => setEmbedOpen(false)} />
+      {error && (
+        <div className="fixed inset-x-4 bottom-4 z-40 mx-auto w-fit">
+          <Alert>
+            {t(`panel.${error}`)}
+            <Button size="sm" onClick={() => setError(null)}>
+              {t("panel.close")}
+            </Button>
+          </Alert>
+        </div>
       )}
+
+      {embedOpen && <EmbedDialog data={data} onClose={() => setEmbedOpen(false)} />}
     </main>
   );
 }

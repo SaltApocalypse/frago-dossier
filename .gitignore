@@ -5,3 +5,6 @@ public/embed.js
 src/routeTree.gen.ts
 *.local
 .DS_Store
+
+/test-results/
+/playwright-report/

@@ -1,3 +1,4 @@
+import { copyFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
@@ -9,7 +10,7 @@ import { defineConfig } from "vite";
  *
  * - 使用 shadow DOM 隔离宿主样式
  * - CSS（含字体）内联进 JS，避免宿主站点跨域拉取字体
- * - 资源 URL 由运行时 __FRAGO_ASSET_BASE__ 指向脚本所在应用根路径
+ * - 资源 URL 由脚本地址解析
  */
 export default defineConfig({
   base: "./",
@@ -17,7 +18,16 @@ export default defineConfig({
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
   },
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: "copy-embed",
+      async writeBundle() {
+        await copyFile("dist-embed/embed.js", "public/embed.js");
+      },
+    },
+  ],
   build: {
     outDir: "dist-embed",
     emptyOutDir: true,
@@ -27,9 +37,6 @@ export default defineConfig({
       name: "FragoEmbed",
       formats: ["iife"],
       fileName: () => "embed.js",
-    },
-    rollupOptions: {
-      output: { inlineDynamicImports: true },
     },
   },
 });

@@ -1,22 +1,8 @@
-import { assetUrl } from "../lib/assets";
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 
-export interface DossierData {
-  nickname: string;
-  rank: string;
-  gameVersion: string;
-  avatar: string;
-}
-
-const DEFAULT_AVATAR = assetUrl("assets/default-avatar.png");
-
-export const DEFAULT_DOSSIER: DossierData = {
-  nickname: "FREEL",
-  rank: "foundation",
-  gameVersion: "founders",
-  avatar: DEFAULT_AVATAR,
-};
+import { DEFAULT_DOSSIER, type DossierData } from "../data/dossier";
+import { safeStorage } from "../lib/storage";
 
 interface DossierState extends DossierData {
   setField: <K extends keyof DossierData>(
@@ -37,6 +23,7 @@ export const useDossierStore = create<DossierState>()(
     {
       name: "frago-dossier:v1",
       version: 1,
+      storage: createJSONStorage(() => safeStorage),
     }
   )
 );

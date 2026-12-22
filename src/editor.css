@@ -1,0 +1,178 @@
+/* 只有生成器使用 Blue Mars。卡片和嵌入脚本不需要编辑器布局。 */
+[data-blue-mars].dossier-app {
+  min-height: 100dvh;
+  background-image:
+    linear-gradient(#83c6d706 1px, transparent 1px),
+    linear-gradient(90deg, #83c6d706 1px, transparent 1px),
+    radial-gradient(
+      ellipse at top,
+      color-mix(in srgb, var(--accent) 14%, var(--bg)),
+      transparent 70%
+    );
+  background-size:
+    48px 48px,
+    48px 48px,
+    cover;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dossier-app ::selection {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* 组件库管理停靠交互，宿主为各页分配屏幕空间。 */
+.dossier-editor {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 30;
+  width: min(416px, 100vw - 16px);
+  pointer-events: none;
+}
+
+.dossier-editor > aside {
+  height: min(456px, 100dvh - 16px);
+}
+
+.dossier-editor[data-page="profile"]:has(.style-settings[open]) > aside {
+  height: min(730px, 100dvh - 16px);
+}
+
+.dossier-editor[data-page="settings"] > aside {
+  height: min(248px, 100dvh - 16px);
+}
+
+.dossier-editor[data-page="about"] > aside {
+  height: min(490px, 100dvh - 16px);
+}
+
+/* 两侧留白不足时，收起的刻度区不延伸到名片上。 */
+@media (max-width: 1060px) {
+  .dossier-editor [data-dock] [role="tablist"] {
+    margin-top: 34px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dossier-app:not([data-reduced="true"]) .dossier-editor [data-dock] [role="tablist"]::after {
+      transition: opacity var(--slide);
+    }
+  }
+
+  .dossier-editor [data-dock="closed"] [role="tablist"]::after {
+    opacity: 0;
+  }
+}
+
+.profile-fields > div:not(.rank-field),
+.rank-field > div {
+  padding-block: 6px;
+}
+
+.profile-fields [aria-expanded] {
+  text-align: right;
+}
+
+.profile-fields [data-selected] {
+  font-size: 13px;
+}
+
+.style-settings {
+  border-bottom: 1px solid var(--line);
+}
+
+.style-settings [aria-expanded] + div {
+  top: auto;
+  bottom: calc(100% + 7px);
+}
+
+@media (max-height: 420px) {
+  .style-settings [aria-expanded] + div {
+    position: static;
+    margin-block: 6px;
+  }
+}
+
+.style-settings > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  list-style: none;
+}
+
+.style-settings > summary::-webkit-details-marker {
+  display: none;
+}
+
+.style-settings > summary:hover {
+  color: var(--ice);
+}
+
+.style-settings[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+
+[data-blue-mars] .layout-choices button[data-size="sm"] {
+  padding: 6px;
+  min-width: 0;
+  gap: 5px;
+}
+
+@media (max-width: 360px) {
+  [data-blue-mars] .layout-choices button[data-size="sm"] {
+    padding: 5px 3px;
+    font-size: 11px;
+  }
+}
+
+.rank-field [aria-expanded] + div {
+  width: min(250px, 100vw - 100px);
+}
+
+.profile-fields .rank-field button[data-selected] {
+  padding-left: 32px;
+  background-image: var(--rank-icon);
+  background-position: 6px center;
+  background-size: 18px;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 360px) {
+  .profile-fields .rank-field button[data-selected] {
+    padding-left: 26px;
+    font-size: 12px;
+    white-space: normal;
+  }
+
+  .profile-fields section button > svg {
+    display: none;
+  }
+}
+
+.dossier-app dialog {
+  margin: auto;
+  max-height: calc(100dvh - 32px);
+  overscroll-behavior: contain;
+}
+
+.dossier-app dialog textarea {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  font: 12px/1.6 var(--font-mono);
+  background: var(--bg);
+  color: var(--ice);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  resize: vertical;
+}
+
+@media (max-width: 420px) {
+  .dossier-editor [data-rail] {
+    padding: 12px;
+    gap: 8px;
+  }
+}

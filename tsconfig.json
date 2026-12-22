@@ -16,5 +16,5 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["src", "vite.config.ts", "vite.embed.config.ts", "env.d.ts"]
+  "include": ["src", "tests", "playwright.config.ts", "vite.config.ts", "vite.embed.config.ts", "env.d.ts"]
 }
